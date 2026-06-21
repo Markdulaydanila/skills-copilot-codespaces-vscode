@@ -1,0 +1,47 @@
+name: "Validate and Advance Step"
+description: "Checks out the repo, optionally validates a file, and advances to the next step."
+
+inputs:
+  token:
+    description: "GitHub token for updating the step"
+    required: true
+  from_step:
+    description: "Current step number to transition from"
+    required: true
+  to_step:
+    description: "Next step number to transition to"
+    required: true
+  fetch-depth:
+    description: "Number of commits to fetch (0 for all history)"
+    required: false
+    default: "1"
+  check_file:
+    description: "File path to validate (skipped if empty)"
+    required: false
+    default: ""
+  check_search:
+    description: "Search pattern to look for in the file"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: ${{ inputs.fetch-depth }}
+
+    - name: Validate file contents
+      if: ${{ inputs.check_file != '' }}
+      uses: skills/action-check-file@v1
+      with:
+        file: ${{ inputs.check_file }}
+        search: ${{ inputs.check_search }}
+
+    - name: Advance to next step
+      uses: skills/action-update-step@v2
+      with:
+        token: ${{ inputs.token }}
+        from_step: ${{ inputs.from_step }}
+        to_step: ${{ inputs.to_step }}
