@@ -20,20 +20,8 @@ permissions:
   contents: write
 
 jobs:
-  # The purpose of this job is to output the current step number
-  # (retreived from the step file). This output variable can
-  # then be referenced in other jobs and used in conditional
-  # expressions.
   get_current_step:
-    name: Check current step number
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - id: get_step
-        run: echo "current_step=$(cat ./.github/steps/-step.txt)" >> $GITHUB_OUTPUT
-    outputs:
-      current_step: ${{ steps.get_step.outputs.current_step }}
+    uses: ./.github/workflows/reusable-get-step.yml
 
   on_functionadded:
     name: On Creation of a Javascript function
@@ -49,23 +37,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # We'll need to check out the repository so that we can edit the README.
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # Let's get all the branches.
-
-      # Verify the PR updated package.json
-      - name: Check package.json
-        uses: skills/action-check-file@v1
-        with:
-          file: "skills.js"
-          search: "function calculateNumbers"
-
-      # In README.md, switch step 2 for step 3.
-      - name: Update to step 3
-        uses: skills/action-update-step@v2
+      - name: Validate and advance step
+        uses: ./.github/actions/validate-and-advance
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           from_step: 2
           to_step: 3
+          fetch-depth: 0
+          check_file: "skills.js"
+          check_search: "function calculateNumbers"
