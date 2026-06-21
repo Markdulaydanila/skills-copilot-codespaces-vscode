@@ -31,7 +31,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - id: get_step
-        run: echo "current_step=$(cat ./.github/steps/-step.txt)" >> $GITHUB_OUTPUT
+        run: |
+          if [ ! -f ./.github/steps/-step.txt ]; then
+            echo "::error::Step file .github/steps/-step.txt not found"
+            exit 1
+          fi
+          STEP=$(cat ./.github/steps/-step.txt)
+          if [ -z "$STEP" ]; then
+            echo "::error::Step file .github/steps/-step.txt is empty"
+            exit 1
+          fi
+          echo "current_step=$STEP" >> $GITHUB_OUTPUT
     outputs:
       current_step: ${{ steps.get_step.outputs.current_step }}
 
